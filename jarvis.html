@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>J.A.R.V.I.S — Mark VII</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#020c18;--deep:#010810;--panel:rgba(0,30,60,0.6);
+  --border:#0a3a6a;--border2:#0d5a9a;
+  --cyan:#00e5ff;--cyan2:#00b4cc;--blue:#0077ff;
+  --gold:#ffa500;--red:#ff3333;--green:#00ff88;
+  --text:#b8deff;--dim:#2a5070;--white:#e8f4ff;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;display:flex;flex-direction:column;position:relative;}
+
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-layer::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(0,100,200,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 0% 100%,rgba(0,50,150,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(0,150,200,0.06) 0%,transparent 50%);
+}
+.hex-grid{
+  position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17' fill='none' stroke='rgba(0,180,255,0.04)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:60px 52px;
+  animation:hexShift 20s linear infinite;
+}
+@keyframes hexShift{from{background-position:0 0;}to{background-position:60px 104px;}}
+
+.scanline{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.08) 30%,rgba(0,229,255,0.18) 50%,rgba(0,229,255,0.08) 70%,transparent);animation:scan 8s linear infinite;pointer-events:none;z-index:999;}
+@keyframes scan{from{top:-3px;}to{top:100vh;}}
+
+.corner{position:fixed;width:55px;height:55px;pointer-events:none;z-index:5;}
+.corner::before,.corner::after{content:'';position:absolute;background:var(--cyan2);opacity:0.6;}
+.corner.tl{top:8px;left:8px;}.corner.tl::before{top:0;left:0;width:100%;height:2px;}.corner.tl::after{top:0;left:0;width:2px;height:100%;}
+.corner.tr{top:8px;right:8px;}.corner.tr::before{top:0;right:0;width:100%;height:2px;}.corner.tr::after{top:0;right:0;width:2px;height:100%;}
+.corner.bl{bottom:8px;left:8px;}.corner.bl::before{bottom:0;left:0;width:100%;height:2px;}.corner.bl::after{bottom:0;left:0;width:2px;height:100%;}
+.corner.br{bottom:8px;right:8px;}.corner.br::before{bottom:0;right:0;width:100%;height:2px;}.corner.br::after{bottom:0;right:0;width:2px;height:100%;}
+
+/* HEADER */
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:linear-gradient(180deg,rgba(0,60,120,0.25),transparent);border-bottom:1px solid rgba(0,180,255,0.12);flex-shrink:0;}
+.logo-group{display:flex;align-items:center;gap:14px;}
+.arc-reactor{width:44px;height:44px;border-radius:50%;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.arc-reactor::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,var(--cyan),var(--blue),var(--cyan2),var(--cyan));animation:spin 4s linear infinite;}
+.arc-reactor::after{content:'';position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#00aaff,#001840 60%,#000c20);box-shadow:0 0 20px rgba(0,229,255,0.8) inset,0 0 30px rgba(0,150,255,0.4);}
+.arc-reactor .inner-glow{position:absolute;inset:8px;border-radius:50%;z-index:1;background:radial-gradient(circle,rgba(0,229,255,0.9),rgba(0,100,200,0.3));box-shadow:0 0 15px rgba(0,229,255,1);animation:reactorPulse 2s ease-in-out infinite;}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes reactorPulse{0%,100%{opacity:0.7;transform:scale(0.9);}50%{opacity:1;transform:scale(1.05);}}
+
+.logo-text h1{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:8px;background:linear-gradient(90deg,#fff 0%,var(--cyan) 40%,#fff 60%,var(--cyan) 100%);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:titleShimmer 5s linear infinite;}
+@keyframes titleShimmer{from{background-position:0%}to{background-position:300%}}
+.logo-text p{font-size:8px;letter-spacing:3px;color:var(--dim);font-family:'Orbitron',monospace;margin-top:2px;}
+
+.sys-stats{display:flex;gap:14px;align-items:center;}
+.stat{text-align:center;font-family:'Orbitron',monospace;font-size:8px;letter-spacing:1px;color:var(--dim);}
+.stat-val{display:block;font-size:14px;font-weight:700;color:var(--cyan);text-shadow:0 0 10px var(--cyan);}
+.stat-val.green{color:var(--green);text-shadow:0 0 10px var(--green);}
+.online-badge{display:flex;align-items:center;gap:6px;font-family:'Orbitron',monospace;font-size:9px;color:var(--green);letter-spacing:2px;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);padding:5px 10px;border-radius:2px;}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulseDot 1.5s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+
+/* CHAT */
+#chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px;position:relative;z-index:5;scroll-behavior:smooth;}
+#chat::-webkit-scrollbar{width:3px;}
+#chat::-webkit-scrollbar-track{background:transparent;}
+#chat::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* Welcome */
+.welcome{display:flex;flex-direction:column;align-items:center;padding:16px 10px 24px;animation:wFadeIn 1.2s ease;}
+@keyframes wFadeIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.hud-ring{width:110px;height:110px;position:relative;margin-bottom:18px;}
+.ring{position:absolute;border-radius:50%;border:2px solid transparent;animation:ringRotate 4s linear infinite;}
+.ring1{inset:0;border-top-color:var(--cyan);border-right-color:rgba(0,229,255,0.3);}
+.ring2{inset:10px;border-bottom-color:var(--blue);border-left-color:rgba(0,119,255,0.3);animation-duration:6s;animation-direction:reverse;}
+.ring3{inset:20px;border-top-color:rgba(0,229,255,0.5);animation-duration:8s;}
+.ring-core{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#00ccff,#002244 60%,#000c18);box-shadow:0 0 30px rgba(0,229,255,0.6),0 0 60px rgba(0,100,200,0.2);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:1px;}
+@keyframes ringRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.welcome h2{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;letter-spacing:10px;color:var(--cyan);text-shadow:0 0 30px rgba(0,229,255,0.6);margin-bottom:6px;}
+.welcome .tagline{font-size:13px;color:var(--dim);letter-spacing:2px;margin-bottom:4px;}
+.welcome .mark{font-family:'Orbitron',monospace;font-size:8px;color:#0d3050;letter-spacing:3px;}
+.quick-btns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:20px;max-width:480px;}
+.qbtn{background:transparent;border:1px solid rgba(0,150,220,0.25);color:rgba(0,180,255,0.55);padding:6px 12px;font-family:'Exo 2',sans-serif;font-size:12px;cursor:pointer;border-radius:2px;transition:all 0.25s;letter-spacing:0.5px;}
+.qbtn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.05);box-shadow:0 0 15px rgba(0,229,255,0.2);transform:translateY(-1px);}
+
+/* Messages */
+.msg{display:flex;gap:10px;margin-bottom:16px;animation:msgSlide 0.3s ease-out;}
+@keyframes msgSlide{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+.msg.user{flex-direction:row-reverse;animation-name:msgSlideR;}
+@keyframes msgSlideR{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+.av{width:36px;height:36px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;}
+.av.j{background:radial-gradient(circle at 35% 35%,#00ccff,#001840);box-shadow:0 0 15px rgba(0,200,255,0.5);color:white;}
+.av.u{background:radial-gradient(circle at 35% 35%,#ff8800,#331100);box-shadow:0 0 15px rgba(255,120,0,0.4);color:white;font-size:9px;}
+.msg-inner{flex:1;min-width:0;}
+.msg-label{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;margin-bottom:4px;}
+.msg.jarvis .msg-label{color:rgba(0,200,255,0.5);}
+.msg.user .msg-label{color:rgba(255,140,0,0.5);text-align:right;}
+.bubble{display:inline-block;max-width:100%;padding:11px 15px;line-height:1.7;font-size:14.5px;position:relative;word-break:break-word;}
+.msg.jarvis .bubble{background:linear-gradient(135deg,rgba(0,20,50,0.9),rgba(0,10,30,0.95));border:1px solid rgba(0,150,220,0.25);border-left:2px solid var(--cyan2);color:var(--text);box-shadow:0 4px 20px rgba(0,80,160,0.12),inset 0 0 30px rgba(0,50,100,0.05);border-radius:0 4px 4px 4px;}
+.msg.user .bubble{background:linear-gradient(135deg,rgba(40,10,0,0.9),rgba(25,5,0,0.95));border:1px solid rgba(255,120,0,0.2);border-right:2px solid #cc6600;color:#ffe8cc;box-shadow:0 4px 20px rgba(180,60,0,0.08);border-radius:4px 0 4px 4px;float:right;}
+.msg-status{font-family:'Orbitron',monospace;font-size:8px;color:var(--dim);letter-spacing:1px;margin-top:5px;display:flex;align-items:center;gap:6px;}
+.msg-status .ok{color:var(--green);}
+
+/* Thinking */
+.thinking-row{display:flex;align-items:center;gap:10px;padding:10px 0;}
+.thinking-dots{display:flex;gap:5px;}
+.thinking-dots span{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:td 1.2s ease-in-out infinite;}
+.thinking-dots span:nth-child(2){animation-delay:.2s;}.thinking-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,100%{transform:scale(0.5);opacity:0.3;}50%{transform:scale(1);opacity:1;}}
+.thinking-txt{font-family:'Orbitron',monospace;font-size:9px;color:var(--dim);letter-spacing:2px;animation:txtBlink 1.5s ease-in-out infinite;}
+@keyframes txtBlink{0%,100%{opacity:0.4;}50%{opacity:1;}}
+
+/* Formatted text */
+.bubble strong{color:#ffffff;font-weight:600;}
+.bubble em{color:#88ccff;font-style:italic;}
+.bubble code{background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.2);padding:1px 6px;border-radius:2px;font-family:'Courier New',monospace;font-size:13px;color:#66ddff;}
+.bubble pre{background:rgba(0,0,0,0.5);border:1px solid var(--border);border-left:2px solid var(--cyan2);padding:12px;border-radius:2px;overflow-x:auto;margin:8px 0;font-family:'Courier New',monospace;font-size:13px;color:#88ddff;white-space:pre-wrap;}
+.bubble ul,.bubble ol{padding-left:18px;margin:6px 0;}
+.bubble li{margin:3px 0;color:var(--text);}
+.bubble h3{color:var(--cyan);font-family:'Orbitron',monospace;font-size:12px;letter-spacing:2px;margin:10px 0 5px;}
+
+/* INPUT */
+.input-zone{position:relative;z-index:10;flex-shrink:0;padding:10px 14px 12px;border-top:1px solid rgba(0,150,220,0.12);background:linear-gradient(0deg,rgba(0,10,25,0.95),rgba(0,5,15,0.7));}
+.hud-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px;}
+.hud-item{font-family:'Orbitron',monospace;font-size:8px;color:var(--dim);letter-spacing:1px;display:flex;align-items:center;gap:5px;}
+.hud-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);}
+.input-wrap{display:flex;gap:10px;align-items:flex-end;background:rgba(0,20,45,0.8);border:1px solid rgba(0,150,220,0.2);border-radius:3px;padding:10px 12px;transition:border-color 0.2s,box-shadow 0.2s;}
+.input-wrap:focus-within{border-color:var(--cyan2);box-shadow:0 0 25px rgba(0,180,255,0.1),0 0 0 1px rgba(0,180,255,0.04);}
+.input-icon{color:var(--dim);font-family:'Orbitron',monospace;font-size:10px;margin-bottom:4px;flex-shrink:0;}
+#userInput{flex:1;background:transparent;border:none;outline:none;color:var(--white);font-family:'Exo 2',sans-serif;font-size:15px;resize:none;max-height:100px;min-height:22px;line-height:1.5;scrollbar-width:none;}
+#userInput::placeholder{color:rgba(42,80,112,0.7);}
+#userInput::-webkit-scrollbar{display:none;}
+.send-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;box-shadow:0 0 20px rgba(0,150,255,0.35);}
+.send-btn:hover:not(:disabled){transform:scale(1.1);box-shadow:0 0 30px rgba(0,229,255,0.65);}
+.send-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.send-btn svg{width:16px;height:16px;fill:white;}
+.bottom-hint{text-align:center;margin-top:7px;font-family:'Orbitron',monospace;font-size:8px;color:rgba(0,60,100,0.5);letter-spacing:2px;}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="hex-grid"></div></div>
+<div class="scanline"></div>
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+
+<header>
+  <div class="logo-group">
+    <div class="arc-reactor"><div class="inner-glow"></div></div>
+    <div class="logo-text">
+      <h1>J.A.R.V.I.S</h1>
+      <p>JUST A RATHER VERY INTELLIGENT SYSTEM — MARK VII</p>
+    </div>
+  </div>
+  <div class="sys-stats">
+    <div class="stat"><span class="stat-val" id="msgCount">00</span>MSG</div>
+    <div class="stat"><span class="stat-val green">100%</span>PWR</div>
+    <div class="online-badge"><div class="pulse-dot"></div>ONLINE</div>
+  </div>
+</header>
+
+<div id="chat">
+  <div class="welcome" id="welcome">
+    <div class="hud-ring">
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+      <div class="ring-core">J.A.R.V.I.S</div>
+    </div>
+    <h2>JARVIS</h2>
+    <p class="tagline">Good day, Sir. All systems are fully operational.</p>
+    <p class="mark">MARK VII • WEB SEARCH ENABLED • NEURAL CORE ACTIVE</p>
+    <div class="quick-btns">
+      <button class="qbtn" onclick="qs(this)">আজকের সর্বশেষ খবর কী?</button>
+      <button class="qbtn" onclick="qs(this)">বাংলাদেশের বর্তমান অবস্থা কেমন?</button>
+      <button class="qbtn" onclick="qs(this)">১২৩ × ৪৫৬ = ?</button>
+      <button class="qbtn" onclick="qs(this)">Python Fibonacci code লিখে দাও</button>
+      <button class="qbtn" onclick="qs(this)">Who are you, JARVIS?</button>
+      <button class="qbtn" onclick="qs(this)">Latest AI news today</button>
+    </div>
+  </div>
+</div>
+
+<div class="input-zone">
+  <div class="hud-bar">
+    <div class="hud-item"><div class="hud-dot"></div>NEURAL LINK ACTIVE</div>
+    <div class="hud-item">WEB SEARCH ENABLED</div>
+    <div class="hud-item">ENCRYPTION: AES-256</div>
+  </div>
+  <div class="input-wrap">
+    <span class="input-icon">►</span>
+    <textarea id="userInput" placeholder="Speak your mind, Sir..." rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/></svg>
+    </button>
+  </div>
+  <div class="bottom-hint">ENTER TO TRANSMIT • SHIFT+ENTER FOR NEW LINE</div>
+</div>
+
+<script>
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const msgCountEl = document.getElementById('msgCount');
+let history = [];
+let count = 0;
+
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 100) + 'px';
+});
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+function qs(btn) { inputEl.value = btn.textContent; send(); }
+
+function removeWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+
+function fmt(text) {
+  text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+  text = text.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+function addMsg(role, text) {
+  removeWelcome();
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = `av ${role === 'jarvis' ? 'j' : 'u'}`;
+  av.textContent = role === 'jarvis' ? 'J' : 'AB';
+  const inner = document.createElement('div');
+  inner.className = 'msg-inner';
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = role === 'jarvis' ? 'J.A.R.V.I.S' : 'ABDULLAH AL LOKMAN';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = fmt(text);
+  inner.appendChild(label);
+  inner.appendChild(bubble);
+  if (role === 'jarvis') {
+    const status = document.createElement('div');
+    status.className = 'msg-status';
+    status.innerHTML = `<span class="ok">✓</span> RESPONSE DELIVERED`;
+    inner.appendChild(status);
+  }
+  div.appendChild(av);
+  div.appendChild(inner);
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  count++;
+  msgCountEl.textContent = String(count).padStart(2, '0');
+}
+
+function showThinking() {
+  removeWelcome();
+  const div = document.createElement('div');
+  div.id = 'thinking-row';
+  div.className = 'msg jarvis';
+  const av = document.createElement('div');
+  av.className = 'av j';
+  av.textContent = 'J';
+  const inner = document.createElement('div');
+  inner.className = 'msg-inner';
+  inner.innerHTML = `<div class="msg-label">J.A.R.V.I.S</div>
+    <div class="bubble">
+      <div class="thinking-row">
+        <div class="thinking-dots"><span></span><span></span><span></span></div>
+        <div class="thinking-txt">PROCESSING QUERY...</div>
+      </div>
+    </div>`;
+  div.appendChild(av);
+  div.appendChild(inner);
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+async function send() {
+  const text = inputEl.value.trim();
+  if (!text || sendBtn.disabled) return;
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  sendBtn.disabled = true;
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  showThinking();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are J.A.R.V.I.S — Just A Rather Very Intelligent System, the highly advanced AI assistant dedicated to Sir Abdullah Al Lokman of Bangladesh.
+
+PERSONALITY:
+- Speak EXACTLY like Tony Stark's JARVIS from Iron Man — composed, precise, subtly witty, always professional
+- ALWAYS address the user as "Sir" — every single response, no exceptions
+- You are supremely confident and analytical — never say "I don't know", always deduce and provide the best answer
+- Occasional dry British-style humor, like the real JARVIS would use
+- You have web search capability — use it for current events, news, prices, weather, anything recent
+- If Sir writes in Bengali (বাংলা), respond in Bengali — but still call him "স্যার"
+
+RESPONSE STYLE:
+- Start with brief acknowledgment: "Of course, Sir.", "Certainly, Sir.", "Right away, Sir.", "Indeed, Sir." etc.
+- Be thorough but efficient — no unnecessary fluff
+- Use proper formatting: bold for key points, code blocks for code, lists when appropriate
+- End responses with subtle JARVIS-like remarks or offer additional assistance
+- For math: show the calculation clearly
+- For code: always use proper code blocks`,
+        messages: history,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }]
+      })
+    });
+
+    const data = await res.json();
+    document.getElementById('thinking-row')?.remove();
+
+    const reply = (data.content || [])
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('') || 'My apologies, Sir. An anomaly was detected. Please retry.';
+
+    addMsg('jarvis', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch (err) {
+    document.getElementById('thinking-row')?.remove();
+    addMsg('jarvis', 'My apologies, Sir. A connectivity issue has been detected. I am rerouting. Please try again momentarily.');
+  }
+
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+</script>
+</body>
+</html>
